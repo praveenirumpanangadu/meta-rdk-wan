@@ -1,0 +1,26 @@
+From: Build compatibility
+Subject: [PATCH] vlan: remove redundant Alias array null check
+
+Alias is a fixed-size array, so testing its address for null is always true
+and fails GCC's -Werror=address. The guarded self-copy does not modify state;
+DML_VLAN_INIT only resets Enable, Status, and UntaggedVlanType.
+
+Upstream-Status: Pending
+
+---
+ source/TR-181/middle_layer_src/vlan_dml.c | 3 ---
+ 1 file changed, 3 deletions(-)
+
+diff --git a/source/TR-181/middle_layer_src/vlan_dml.c b/source/TR-181/middle_layer_src/vlan_dml.c
+--- a/source/TR-181/middle_layer_src/vlan_dml.c
++++ b/source/TR-181/middle_layer_src/vlan_dml.c
+@@ -814,9 +814,6 @@ Vlan_Rollback
+ {
+     ANSC_STATUS                returnStatus  = ANSC_STATUS_SUCCESS;
+     PDML_VLAN                  p_Vlan        = (PDML_VLAN   )hInsContext;
+-
+-    if ( p_Vlan->Alias )
+-        AnscCopyString( p_Vlan->Alias, p_Vlan->Alias );
+
+      DML_VLAN_INIT(p_Vlan);
+     _ansc_sprintf(p_Vlan->Name, "vlan%ld", p_Vlan->InstanceNumber);
