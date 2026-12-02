@@ -21,6 +21,6 @@ diff --git a/source/TR-181/middle_layer_src/vlan_dml.c b/source/TR-181/middle_la
 -
 -    if ( p_Vlan->Alias )
 -        AnscCopyString( p_Vlan->Alias, p_Vlan->Alias );
- 
+
       DML_VLAN_INIT(p_Vlan);
      _ansc_sprintf(p_Vlan->Name, "vlan%ld", p_Vlan->InstanceNumber);
