@@ -10,7 +10,7 @@ GIT_TAG = "v1.11.0"
 
 # Please use below part only for official release and release candidates
 
-DEPENDS = "ccsp-common-library dbus rdk-logger utopia hal-platform libunpriv"
+DEPENDS = "ccsp-common-library dbus rdk-logger utopia hal-platform libunpriv breakpad-wrapper"
 
 require recipes-ccsp/ccsp/ccsp_common.inc
 
@@ -19,6 +19,7 @@ FILESEXTRAPATHS:prepend := "${THISDIR}/rdk-vlanmanager:"
 # Please use below part only for official release and release candidates
 SRC_URI := "git://github.com/rdkcentral/vlan-manager.git;branch=releases/1.11.0-main;protocol=https;name=VlanBridgingManager;tag=${GIT_TAG}"
 SRC_URI += "file://0001-remove-redundant-vlan-alias-check.patch"
+SRC_URI += "file://0002-link-breakpad-wrapper.patch"
 PV = "${GIT_TAG}+git${SRCPV}"
 #SRCREV = "${AUTOREV}"
 inherit autotools pkgconfig
