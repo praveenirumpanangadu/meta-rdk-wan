@@ -1,0 +1,18 @@
+From: Build compatibility
+Subject: [PATCH] vlan: link the Breakpad wrapper
+
+The manager references breakpad_ExceptionHandler when Breakpad support is
+enabled, so link the wrapper after the target objects.
+
+Upstream-Status: Pending
+
+---
+ source/RdkVlanManager/Makefile.am | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/source/RdkVlanManager/Makefile.am b/source/RdkVlanManager/Makefile.am
+--- a/source/RdkVlanManager/Makefile.am
++++ b/source/RdkVlanManager/Makefile.am
+@@ -53 +53 @@
+-VlanManager_LDADD = $(VlanManager_DEPENDENCIES)
++VlanManager_LDADD = $(VlanManager_DEPENDENCIES) -lbreakpadwrapper
