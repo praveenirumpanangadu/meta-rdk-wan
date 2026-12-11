@@ -1,0 +1,32 @@
+From: Copilot <223556219+Copilot@users.noreply.github.com>
+Subject: [PATCH] Declare the DHCPv6 message handler initializer before use
+
+The unified WAN IPC server calls WanMgr_DhcpV6MsgHandlerInit without
+a visible declaration. Add its prototype to the DHCPv6 message API header
+and include that header under the same feature guard as the call.
+This fixes compilation with compilers that reject implicit declarations.
+
+Upstream-Status: Pending
+
+diff --git a/source/WanManager/DHCPv6cMsgHandler/dhcpv6c_msg_apis.h b/source/WanManager/DHCPv6cMsgHandler/dhcpv6c_msg_apis.h
+--- a/source/WanManager/DHCPv6cMsgHandler/dhcpv6c_msg_apis.h
++++ b/source/WanManager/DHCPv6cMsgHandler/dhcpv6c_msg_apis.h
+@@ -39,4 +39,6 @@
+ #include "ipc_msg.h"
++ANSC_STATUS WanMgr_DhcpV6MsgHandlerInit(void);
++
+ /*
+  * DHCP MAPT options macro definitions
+  */
+diff --git a/source/WanManager/wanmgr_ipc.c b/source/WanManager/wanmgr_ipc.c
+--- a/source/WanManager/wanmgr_ipc.c
++++ b/source/WanManager/wanmgr_ipc.c
+@@ -26,5 +26,8 @@
+ #include "wanmgr_sysevents.h"
+ #include "wanmgr_dhcpv4_apis.h"
+ #include "wanmgr_telemetry.h"
++#if defined(WAN_MANAGER_UNIFICATION_ENABLED) && !defined(RDKB_EXTENDER_ENABLED) && !defined(FEATURE_RDKB_DHCP_MANAGER)
++#include "DHCPv6cMsgHandler/dhcpv6c_msg_apis.h"
++#endif
+ #define WANMGR_MAX_IPC_PROCCESS_TRY             5
+ #define WANMGR_IPC_PROCCESS_TRY_WAIT_TIME       100000 //us

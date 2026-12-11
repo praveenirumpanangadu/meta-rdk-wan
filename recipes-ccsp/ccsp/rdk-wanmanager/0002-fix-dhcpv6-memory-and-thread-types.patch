@@ -1,0 +1,123 @@
+From: Copilot <223556219+Copilot@users.noreply.github.com>
+Subject: [PATCH] Fix DHCPv6 memory operation and thread callback types
+
+memset and memcpy return destination pointers, not integer error codes.
+Do not assign their results to rc or pass them to ERR_CHK. Keep the
+operations and their existing lengths unchanged.
+
+Use the pthread_create callback signature for the DHCPv6 message handler,
+and an explicit void parameter list for its initializer.
+
+Upstream-Status: Pending
+
+diff --git a/source/WanManager/DHCPv6cMsgHandler/dhcpv6c_msg_apis.c b/source/WanManager/DHCPv6cMsgHandler/dhcpv6c_msg_apis.c
+--- a/source/WanManager/DHCPv6cMsgHandler/dhcpv6c_msg_apis.c
++++ b/source/WanManager/DHCPv6cMsgHandler/dhcpv6c_msg_apis.c
+@@ -92,7 +92,6 @@
+     PCHAR          pIPv6AddrS
+ )
+ {
+-  int rc  = -1;
+   MAPT_LOG_INFO("Entry");
+ 
+   if ( !(pIPv6AddrH && pIPv6AddrS) )
+@@ -102,8 +101,7 @@
+        return STATUS_FAILURE;
+   }
+ 
+-  rc = memset(pIPv6AddrS, 0, BUFLEN_40);
+-  ERR_CHK(rc);
++  memset(pIPv6AddrS, 0, BUFLEN_40);
+ 
+   if ( !inet_ntop(AF_INET6, pIPv6AddrH, pIPv6AddrS, BUFLEN_40) )
+   {
+@@ -183,19 +181,16 @@
+                v6BitLen  = g_stMaptData.RuleIPv6PrefixLen % 8;
+                pCurOption++;
+ 
+-               rc = memset (&v6Addr, 0, sizeof(v6Addr));
+-               ERR_CHK(rc);
+-               rc = memcpy (&v6Addr,  pCurOption, (v6ByteLen+(v6BitLen?1:0))*sizeof(CHAR));
+-               ERR_CHK(rc);
++               memset (&v6Addr, 0, sizeof(v6Addr));
++               memcpy (&v6Addr,  pCurOption, (v6ByteLen+(v6BitLen?1:0))*sizeof(CHAR));
+ 
+                if ( v6BitLen )
+                {
+                     *((PCHAR)&v6Addr + v6ByteLen) &= 0xFF << (8 - v6BitLen);
+                }
+ 
+-               rc = memcpy (&g_stMaptData.RuleIPv6PrefixH, v6Addr,
++               memcpy (&g_stMaptData.RuleIPv6PrefixH, v6Addr,
+                                                          (v6ByteLen+(v6BitLen?1:0))*sizeof(CHAR));
+-               ERR_CHK(rc);
+                CosaDmlMaptGetIPv6StringFromHex (g_stMaptData.RuleIPv6PrefixH,
+                        g_stMaptData.RuleIPv6Prefix);
+                MAPT_LOG_INFO("<<<TRACE>>> g_stMaptData.bFMR              : %d", g_stMaptData.bFMR);
+@@ -344,10 +339,8 @@
+                g_stMaptData.BrIPv6PrefixLen = *pCurOption++;
+ 
+                /* RFC 6052: 2.2: g_stMaptData.BrIPv6PrefixLen%8 must be 0! */
+-               rc = memset (&ipv6Addr, 0, sizeof(ipv6Addr));
+-               ERR_CHK(rc);
+-               rc = memcpy (&ipv6Addr, pCurOption, g_stMaptData.BrIPv6PrefixLen/8);
+-               ERR_CHK(rc);
++               memset (&ipv6Addr, 0, sizeof(ipv6Addr));
++               memcpy (&ipv6Addr, pCurOption, g_stMaptData.BrIPv6PrefixLen/8);
+ 
+                CosaDmlMaptGetIPv6StringFromHex (ipv6Addr, g_stMaptData.BrIPv6Prefix);
+                MAPT_LOG_INFO("<<<TRACE>>> g_stMaptData.BrIPv6PrefixLen : %u", g_stMaptData.BrIPv6PrefixLen);
+@@ -494,8 +487,7 @@
+   MAPT_LOG_INFO("Entry");
+ 
+   /* Convert the received string buffer into hex stream */
+-  rc = memset (&g_stMaptData, 0, sizeof(g_stMaptData));
+-  ERR_CHK(rc);
++  memset (&g_stMaptData, 0, sizeof(g_stMaptData));
+   if ( CosaDmlMaptConvertStringToHexStream (pOptionBuf, &uiOptionBufLen) != STATUS_SUCCESS )
+   {
+        MAPT_LOG_ERROR("MAPT string buffer to HexStream conversion Failed !!");
+@@ -503,9 +495,8 @@
+   }
+ 
+   /* Store IPv6 prefix and length */
+-  rc = memcpy (&g_stMaptData.PdIPv6Prefix, pPdIPv6Prefix,
++  memcpy (&g_stMaptData.PdIPv6Prefix, pPdIPv6Prefix,
+                                               (strchr(pPdIPv6Prefix, '/') - pPdIPv6Prefix));
+-  ERR_CHK(rc);
+   g_stMaptData.PdIPv6PrefixLen = strtol((strchr(pPdIPv6Prefix, '/') + 1), NULL, 10);
+   MAPT_LOG_INFO("<<<Trace>>> Received PdIPv6Prefix : %s/%u", g_stMaptData.PdIPv6Prefix
+                                                          , g_stMaptData.PdIPv6PrefixLen);
+@@ -530,8 +521,7 @@
+                                                 g_stMaptData.PsidOffset) != STATUS_SUCCESS )
+   {
+        MAPT_LOG_ERROR("MAPT Psid and IPv4 Suffix Validation Failed !!");
+-       rc = memset (&g_stMaptData, 0, sizeof(g_stMaptData));
+-       ERR_CHK(rc);
++       memset (&g_stMaptData, 0, sizeof(g_stMaptData));
+        ret = STATUS_FAILURE;
+   }
+ 
+@@ -617,11 +607,12 @@
+-static void * WanMgr_DhcpV6MsgHandler()
++static void * WanMgr_DhcpV6MsgHandler(void *arg)
+ {
+     int fd=0 ;
+     char msg[1024];
+     char * p = NULL;
+ 
++    (void)arg;
+     CcspTraceInfo(("%s - %d: created (WanManager Unified Version) ", __FUNCTION__, __LINE__));
+ 
+     fd_set rfds;
+     struct timeval tm;
+     fd= open(CCSP_COMMON_FIFO, O_RDWR);
+@@ -847,7 +838,7 @@
+     return NULL;
+ }
+ 
+-ANSC_STATUS WanMgr_DhcpV6MsgHandlerInit()
++ANSC_STATUS WanMgr_DhcpV6MsgHandlerInit(void)
+ {
+     ANSC_STATUS retStatus = ANSC_STATUS_FAILURE;
+     int ret = -1;

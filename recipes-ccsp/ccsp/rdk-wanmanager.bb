@@ -20,6 +20,8 @@ require recipes-ccsp/ccsp/ccsp_common.inc
 
 # Please use below part only for official release and release candidates
 SRC_URI := "git://github.com/rdkcentral/wan-manager.git;branch=releases/2.18.0-main;protocol=https;name=WanManager;tag=${GIT_TAG}"
+SRC_URI += "file://0001-declare-dhcpv6-message-handler-init.patch"
+SRC_URI += "file://0002-fix-dhcpv6-memory-and-thread-types.patch"
 PV = "${GIT_TAG}+git${SRCPV}"
 #SRCREV = "${AUTOREV}"
 inherit autotools pkgconfig ${@bb.utils.contains_any("DISTRO_FEATURES", "kirkstone wrynose", "python3native", "pythonnative", d)}
